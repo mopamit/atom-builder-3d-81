@@ -89,6 +89,101 @@
   .reset-btn:hover{transform:scale(1.05); background:#f7f8ea;}
   .reset-btn img{width:26px;height:26px;flex-shrink:0;}
 
+  .topbar-actions{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    flex-shrink:0;
+  }
+  .help-btn{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    width:44px;
+    height:44px;
+    border-radius:50%;
+    border:2.5px solid var(--amit-blue-mid);
+    background:#fff;
+    padding:0;
+    cursor:pointer;
+    box-shadow:0 2px 6px rgba(0,0,0,.1);
+    transition:transform .15s, background .15s;
+    flex-shrink:0;
+  }
+  .help-btn:hover{transform:scale(1.08); background:#f0f9fc;}
+  .help-btn img{width:30px;height:30px;}
+
+  /* ===== מודאל הוראות ===== */
+  .modal-overlay{
+    position:fixed;
+    inset:0;
+    background:rgba(20,54,94,.55);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    z-index:1000;
+    padding:16px;
+  }
+  .modal-overlay.hidden{display:none;}
+  .modal-box{
+    background:#fff;
+    border:4px solid var(--amit-navy);
+    border-radius:20px;
+    max-width:560px;
+    width:100%;
+    max-height:88vh;
+    overflow-y:auto;
+    padding:26px 28px;
+    box-shadow:0 10px 30px rgba(0,0,0,.3);
+  }
+  .modal-header{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    margin-bottom:14px;
+  }
+  .modal-header img{width:48px;height:48px;flex-shrink:0;}
+  .modal-header h2{
+    margin:0;
+    color:var(--amit-navy);
+    font-size:1.35rem;
+    font-weight:800;
+  }
+  .modal-box ul{
+    margin:0 0 18px;
+    padding-inline-start:22px;
+    color:#333;
+  }
+  .modal-box li{
+    margin-bottom:10px;
+    font-size:.98rem;
+    line-height:1.5;
+  }
+  .modal-box li b{color:var(--amit-navy);}
+  .modal-box .modal-section-title{
+    font-weight:800;
+    color:var(--amit-blue-mid);
+    margin:14px 0 8px;
+    font-size:1.02rem;
+  }
+  .modal-confirm-btn{
+    display:block;
+    width:100%;
+    margin-top:8px;
+    background:var(--amit-lime);
+    color:var(--amit-navy);
+    border:none;
+    padding:13px;
+    border-radius:14px;
+    font-family:inherit;
+    font-weight:800;
+    font-size:1.08rem;
+    cursor:pointer;
+    box-shadow:0 3px 8px rgba(0,0,0,.15);
+    transition:transform .15s;
+  }
+  .modal-confirm-btn:hover{transform:scale(1.02);}
+
   .main-grid{
     display:grid;
     grid-template-columns: 300px 1fr 300px;
@@ -331,6 +426,46 @@
     border-radius:10px;
     pointer-events:none;
   }
+  .element-corner-badge{
+    position:absolute;
+    top:14px;
+    left:14px;
+    display:flex;
+    align-items:center;
+    gap:10px;
+    background:var(--panel-bg);
+    border:2.5px solid var(--amit-navy);
+    border-radius:12px;
+    padding:8px 12px;
+    box-shadow:0 3px 8px rgba(0,0,0,.15);
+    pointer-events:none;
+    max-width:220px;
+  }
+  .element-corner-badge.hidden{display:none;}
+  .corner-symbol-box{
+    width:46px;height:46px;
+    flex-shrink:0;
+    background:#fff;
+    border:2.5px solid var(--amit-navy);
+    border-radius:8px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:1.35rem;
+    font-weight:800;
+    color:var(--amit-navy);
+  }
+  .corner-text{line-height:1.3;}
+  .corner-name{
+    font-size:1.05rem;
+    font-weight:800;
+    color:var(--amit-navy);
+  }
+  .corner-atomic{
+    font-size:.78rem;
+    font-weight:700;
+    color:var(--amit-green-dark);
+  }
   .ion-float-label{
     position:absolute;
     top:10px;
@@ -475,13 +610,39 @@
 </style>
 </head>
 <body>
+
+<div id="instructionsOverlay" class="modal-overlay">
+  <div class="modal-box">
+    <div class="modal-header">
+      <img src="data:image/png;base64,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" alt="הוראות">
+      <h2>ברוכים הבאים לבונה האטום התלת-מימדי!</h2>
+    </div>
+    <div class="modal-section-title">איך זה עובד?</div>
+    <ul>
+      <li><b>בונים אטום:</b> לוחצים על כפתורי ה-<b>+</b> וה-<b>−</b> בכרטיסים "פרוטונים", "נייטרונים" ו"אלקטרונים" בצד ימין, כדי להוסיף או להוריד חלקיקים מהאטום.</li>
+      <li><b>מסובבים את התלת-מימד:</b> גוררים עם העכבר (או עם האצבע במסך מגע) על אזור האטום כדי להסתכל עליו מכל זווית.</li>
+      <li><b>בוחרים מודל תצוגה:</b> מתחת לאטום אפשר לבחור בין תצוגת "מסלולים" (האלקטרונים נעים במסלולים) לבין "ענן אלקטרונים".</li>
+      <li><b>בודקים את היסוד:</b> בפאנל "טבלה מחזורית" יופיע היסוד שבניתם, לפי מספר הפרוטונים.</li>
+      <li><b>בודקים מטען, מסה ויציבות:</b> בצד שמאל אפשר לראות את המטען הכולל של האטום, את מספר המסה שלו, ואם הגרעין יציב או לא יציב.</li>
+      <li><b>תיבות הסימון</b> (יסוד / ניטרלי-יון / יציב-לא יציב) קובעות אילו פרטים מוצגים על המסך.</li>
+      <li>בכל שלב אפשר ללחוץ על כפתור <b>"התחלה מחדש"</b> כדי לאפס את האטום, ועל סימן השאלה <b>?</b> כדי לראות שוב את ההוראות האלו.</li>
+    </ul>
+    <button class="modal-confirm-btn" onclick="closeInstructions()">אישור, מתחילים!</button>
+  </div>
+</div>
+
 <div class="app">
 
   <div class="topbar">
+    <div class="topbar-actions">
     <button class="reset-btn" onclick="resetAtom()">
       <img src="data:image/png;base64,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" alt="איפוס">
       התחלה מחדש
     </button>
+      <button class="help-btn" onclick="openInstructions()" title="הוראות שימוש">
+        <img src="data:image/png;base64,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" alt="הוראות">
+      </button>
+    </div>
     <div class="title-block">
       <h1>⚛️ בונה האטום התלת-מימדי</h1>
       <p>מדעים | מבנה האטום — רשת אמית</p>
@@ -535,6 +696,13 @@
       <div class="canvas-panel">
         <canvas id="atomCanvas"></canvas>
         <div class="atom-label" id="atomTitleLabel">אטום</div>
+        <div class="element-corner-badge hidden" id="elementCornerBadge">
+          <div class="corner-symbol-box" id="cornerSymbolBox">?</div>
+          <div class="corner-text">
+            <div class="corner-name" id="cornerElementName"></div>
+            <div class="corner-atomic" id="cornerAtomicNumber"></div>
+          </div>
+        </div>
         <div class="ion-float-label" id="ionFloatLabel"></div>
         <div class="model-toggle">
           <span style="font-weight:800;">מודל:</span>
@@ -746,6 +914,10 @@ function renderAll(){
   document.querySelectorAll('.ptable .cell.active').forEach(c=>c.classList.remove('active'));
   const elementDisplay = document.getElementById('elementDisplay');
   const atomTitleLabel = document.getElementById('atomTitleLabel');
+  const cornerBadge = document.getElementById('elementCornerBadge');
+  const cornerSymbolBox = document.getElementById('cornerSymbolBox');
+  const cornerElementName = document.getElementById('cornerElementName');
+  const cornerAtomicNumber = document.getElementById('cornerAtomicNumber');
   if(protons>0 && showElement){
     const cell = document.getElementById('cell-z-'+protons);
     let symbol = '?';
@@ -760,12 +932,18 @@ function renderAll(){
         ${!cell ? '<div style="font-size:.72rem;color:#999;">(לא מוצג בטבלה המצומצמת)</div>' : ''}
       </div>`;
     atomTitleLabel.textContent = name;
+    cornerBadge.classList.remove('hidden');
+    cornerSymbolBox.textContent = symbol;
+    cornerElementName.textContent = name;
+    cornerAtomicNumber.textContent = 'מספר אטומי: '+protons;
   } else if(protons>0 && !showElement){
     elementDisplay.innerHTML = `<div class="no-element">סמנו "יסוד" כדי לראות פרטים</div>`;
     atomTitleLabel.textContent = 'אטום';
+    cornerBadge.classList.add('hidden');
   } else {
     elementDisplay.innerHTML = `<div class="no-element">אין עדיין פרוטונים — הוסיפו כדי לזהות יסוד</div>`;
     atomTitleLabel.textContent = 'אטום';
+    cornerBadge.classList.add('hidden');
   }
 
   // מטען
@@ -825,6 +1003,12 @@ function changeParticle(type, delta){
   v = Math.max(0, Math.min(maxes[type], v));
   state[type] = v;
   renderAll();
+}
+function openInstructions(){
+  document.getElementById('instructionsOverlay').classList.remove('hidden');
+}
+function closeInstructions(){
+  document.getElementById('instructionsOverlay').classList.add('hidden');
 }
 function resetAtom(){
   state = {protons:0, neutrons:0, electrons:0, model:state.model};
