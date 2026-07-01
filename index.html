@@ -1,0 +1,1060 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>בונה האטום התלת-מימדי | רשת אמית</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --amit-lime:#b0bd21;
+    --amit-navy:#14365e;
+    --amit-blue:#2badde;
+    --amit-blue-mid:#21739e;
+    --amit-green:#6db580;
+    --amit-teal:#4d8879;
+    --amit-green-dark:#637840;
+    --panel-bg:#fdf6c9;
+    --proton-color:#e2763a;
+    --neutron-color:#4a4a4a;
+    --electron-color:#2badde;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:'Assistant','Segoe UI',Arial,sans-serif;
+    background:linear-gradient(180deg,#f4f6ec 0%,#eef1e2 100%);
+    color:#222;
+    min-height:100vh;
+    padding:14px;
+    direction:rtl;
+  }
+  .app{
+    max-width:1400px;
+    margin:0 auto;
+    position:relative;
+  }
+  .topbar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-bottom:10px;
+  }
+  .logo-wrap{
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  .logo-wrap img{
+    height:42px;
+    background:none;
+  }
+  .title-block h1{
+    margin:0;
+    font-size:1.4rem;
+    color:var(--amit-navy);
+    font-weight:800;
+  }
+  .title-block p{
+    margin:0;
+    font-size:.85rem;
+    color:var(--amit-teal);
+    font-weight:600;
+  }
+  .reset-btn{
+    display:flex;
+    align-items:center;
+    gap:6px;
+    background:var(--amit-lime);
+    color:var(--amit-navy);
+    border:none;
+    padding:9px 16px;
+    border-radius:30px;
+    font-family:inherit;
+    font-weight:700;
+    font-size:.95rem;
+    cursor:pointer;
+    box-shadow:0 2px 6px rgba(0,0,0,.15);
+    transition:transform .15s;
+  }
+  .reset-btn:hover{transform:scale(1.05);}
+  .reset-btn svg{width:18px;height:18px;}
+
+  .main-grid{
+    display:grid;
+    grid-template-columns: 300px 1fr 300px;
+    gap:14px;
+    align-items:start;
+  }
+  @media (max-width:1050px){
+    .main-grid{grid-template-columns:1fr;}
+  }
+
+  .panel{
+    background:var(--panel-bg);
+    border:3px solid var(--amit-navy);
+    border-radius:14px;
+    padding:12px 14px;
+    box-shadow:0 3px 8px rgba(0,0,0,.08);
+  }
+  .panel + .panel{margin-top:14px;}
+  .panel-header{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    font-weight:800;
+    color:var(--amit-navy);
+    font-size:1rem;
+    margin-bottom:8px;
+    cursor:pointer;
+    user-select:none;
+  }
+  .panel-header .minus-icon{
+    width:20px;height:20px;
+    background:var(--amit-lime);
+    border-radius:4px;
+    display:flex;align-items:center;justify-content:center;
+    color:#fff;
+    font-weight:900;
+    flex-shrink:0;
+  }
+  .panel-body{overflow:hidden;transition:max-height .25s ease;}
+  .panel-body.collapsed{max-height:0 !important;}
+
+  /* particle count panel */
+  .count-row{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    margin-bottom:6px;
+    font-weight:700;
+    font-size:.95rem;
+  }
+  .count-row .label{min-width:78px;color:var(--amit-navy);}
+  .dot{
+    width:16px;height:16px;border-radius:50%;
+    display:inline-block;
+    box-shadow:inset -2px -2px 3px rgba(0,0,0,.35), inset 2px 2px 3px rgba(255,255,255,.5);
+  }
+  .dot.p{background:var(--proton-color);}
+  .dot.n{background:var(--neutron-color);}
+  .dot.e{background:var(--electron-color);}
+  .dots-holder{display:flex;gap:4px;flex-wrap:wrap;}
+
+  /* periodic table - פאנל רוחב מלא, בגודל כפול לפחות */
+  .ptable-panel{
+    margin-top:14px;
+  }
+  .ptable-flex{
+    display:flex;
+    gap:24px;
+    align-items:center;
+    flex-wrap:wrap;
+  }
+  .ptable{
+    display:grid;
+    grid-template-columns:repeat(18, minmax(38px,1fr));
+    gap:4px;
+    flex:1 1 640px;
+    min-width:0;
+  }
+  .ptable .cell{
+    aspect-ratio:1/1;
+    background:#fff;
+    border:1.5px solid #999;
+    border-radius:5px;
+    font-size:1.15rem;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    color:#444;
+    font-weight:700;
+    transition:transform .15s;
+  }
+  .ptable .cell.empty{background:transparent;border:none;}
+  .ptable .cell.active{
+    background:var(--proton-color);
+    color:#fff;
+    border-color:var(--amit-navy);
+    box-shadow:0 0 0 3px var(--amit-navy);
+    transform:scale(1.18);
+    z-index:2;
+    position:relative;
+  }
+  .element-display{
+    display:flex;
+    align-items:center;
+    gap:18px;
+    flex:0 0 auto;
+  }
+  .element-box{
+    width:130px;height:130px;
+    border:4px solid var(--amit-navy);
+    border-radius:14px;
+    background:#fff;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:4rem;
+    font-weight:800;
+    color:var(--amit-navy);
+    flex-shrink:0;
+  }
+  .element-info{font-size:1.15rem;font-weight:700;color:var(--amit-green-dark);line-height:1.5;}
+  .element-info .name{font-size:1.6rem;color:var(--amit-navy);}
+  .no-element{color:#999;font-size:1rem;font-weight:600;}
+
+  /* net charge */
+  .gauge-wrap{display:flex;align-items:center;gap:14px;}
+  .gauge{
+    width:110px;height:60px;
+    position:relative;
+    overflow:hidden;
+  }
+  .gauge-bg{
+    width:110px;height:110px;
+    border-radius:50%;
+    background:conic-gradient(from 180deg at 50% 50%, #d64545 0deg, #d64545 90deg, #e8e8e8 90deg, #e8e8e8 90deg, #3a7fd6 90deg, #3a7fd6 180deg);
+    position:absolute;top:0;left:0;
+    clip-path: polygon(0 0, 100% 0, 100% 50%, 0 50%);
+  }
+  .gauge-needle{
+    position:absolute;
+    bottom:0;left:55px;
+    width:3px;height:50px;
+    background:#222;
+    transform-origin:bottom center;
+    transform:rotate(0deg);
+    transition:transform .3s ease;
+    border-radius:2px;
+  }
+  .gauge-needle::after{
+    content:'';
+    position:absolute;
+    bottom:-6px;left:-5px;
+    width:13px;height:13px;
+    border-radius:50%;
+    background:#222;
+  }
+  .charge-value-box{
+    background:#e9e9e9;
+    border:2px solid #999;
+    border-radius:6px;
+    padding:6px 14px;
+    font-weight:800;
+    font-size:1.2rem;
+    color:var(--amit-navy);
+    min-width:56px;
+    text-align:center;
+  }
+  .ion-tally{
+    display:flex;
+    gap:2px;
+    align-items:center;
+    margin-top:8px;
+    font-weight:800;
+  }
+  .ion-tally .plus{color:var(--proton-color);}
+  .ion-tally .minus{color:var(--amit-blue-mid);}
+  .ion-badge{
+    display:inline-block;
+    margin-top:8px;
+    padding:4px 10px;
+    border-radius:14px;
+    font-weight:800;
+    font-size:.85rem;
+  }
+  .ion-badge.neg{background:var(--amit-blue);color:#fff;}
+  .ion-badge.pos{background:var(--proton-color);color:#fff;}
+  .ion-badge.neutral{background:var(--amit-lime);color:var(--amit-navy);}
+
+  /* mass number */
+  .scale-wrap{display:flex;flex-direction:column;align-items:center;gap:6px;}
+  .scale-svg{width:150px;}
+  .mass-value{
+    background:#e9e9e9;
+    border:2px solid #999;
+    border-radius:6px;
+    padding:4px 20px;
+    font-weight:800;
+    font-size:1.3rem;
+    color:var(--amit-navy);
+  }
+
+  .stability-badge{
+    margin-top:8px;
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    padding:5px 12px;
+    border-radius:14px;
+    font-weight:800;
+    font-size:.85rem;
+  }
+  .stability-badge.stable{background:var(--amit-green);color:#fff;}
+  .stability-badge.unstable{background:#d64545;color:#fff;}
+
+  /* center canvas area */
+  .canvas-panel{
+    background:#fff;
+    border:3px solid var(--amit-navy);
+    border-radius:14px;
+    overflow:hidden;
+    position:relative;
+    box-shadow:0 3px 8px rgba(0,0,0,.08);
+  }
+  #atomCanvas{
+    display:block;
+    width:100%;
+    height:460px;
+    touch-action:none;
+    cursor:grab;
+  }
+  .atom-label{
+    position:absolute;
+    top:10px;left:50%;
+    transform:translateX(-50%);
+    font-size:1.3rem;
+    font-weight:800;
+    color:var(--amit-navy);
+    background:rgba(255,255,255,.85);
+    padding:2px 14px;
+    border-radius:10px;
+    pointer-events:none;
+  }
+  .ion-float-label{
+    position:absolute;
+    top:10px;
+    right:16px;
+    font-size:1.15rem;
+    font-weight:800;
+    pointer-events:none;
+  }
+  .ion-float-label.pos{color:var(--proton-color);}
+  .ion-float-label.neg{color:var(--amit-blue-mid);}
+
+  .model-toggle{
+    display:flex;
+    gap:20px;
+    align-items:center;
+    justify-content:flex-start;
+    padding:10px 16px;
+    background:#f6f6ea;
+    border-top:2px solid var(--amit-navy);
+    font-weight:700;
+    color:var(--amit-navy);
+    font-size:.95rem;
+  }
+  .model-toggle label{
+    display:flex;
+    align-items:center;
+    gap:6px;
+    cursor:pointer;
+  }
+  .model-toggle input{
+    width:18px;height:18px;
+    accent-color:var(--amit-blue-mid);
+    cursor:pointer;
+  }
+
+  /* buckets */
+  .buckets-row{
+    display:flex;
+    gap:16px;
+    justify-content:center;
+    margin-top:16px;
+    flex-wrap:wrap;
+  }
+  .bucket-card{
+    background:#fff;
+    border:3px solid var(--amit-navy);
+    border-radius:14px;
+    padding:12px 16px;
+    width:170px;
+    text-align:center;
+    box-shadow:0 3px 8px rgba(0,0,0,.08);
+  }
+  .bucket-visual{
+    width:100%;
+    height:70px;
+    border-radius:0 0 40px 40px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    margin-bottom:8px;
+    position:relative;
+    overflow:hidden;
+  }
+  .bucket-visual.p{background:linear-gradient(180deg,#f0996a,#a84a1c);}
+  .bucket-visual.n{background:linear-gradient(180deg,#888,#2b2b2b);}
+  .bucket-visual.e{background:linear-gradient(180deg,#6cd4f5,#0d5f80);}
+  .bucket-visual .sphere-ic{
+    width:22px;height:22px;border-radius:50%;
+    box-shadow:inset -3px -3px 4px rgba(0,0,0,.4), inset 3px 3px 4px rgba(255,255,255,.5);
+    margin:2px;
+  }
+  .bucket-visual .sphere-ic.p{background:var(--proton-color);}
+  .bucket-visual .sphere-ic.n{background:#666;}
+  .bucket-visual .sphere-ic.e{background:var(--electron-color);}
+  .bucket-name{
+    font-weight:800;
+    color:#fff;
+    font-size:.95rem;
+    text-shadow:0 1px 2px rgba(0,0,0,.5);
+  }
+  .bucket-title{font-weight:800;color:var(--amit-navy);margin-bottom:8px;font-size:1rem;}
+  .bucket-controls{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:12px;
+  }
+  .bucket-btn{
+    width:38px;height:38px;
+    border-radius:50%;
+    border:none;
+    font-size:1.4rem;
+    font-weight:900;
+    cursor:pointer;
+    color:#fff;
+    display:flex;align-items:center;justify-content:center;
+    box-shadow:0 2px 5px rgba(0,0,0,.25);
+    transition:transform .1s;
+  }
+  .bucket-btn:active{transform:scale(.9);}
+  .bucket-btn.plus{background:var(--amit-lime);color:var(--amit-navy);}
+  .bucket-btn.minus{background:#ccc;color:#555;}
+  .bucket-btn:disabled{opacity:.4;cursor:not-allowed;}
+  .bucket-count{
+    font-size:1.3rem;
+    font-weight:800;
+    color:var(--amit-navy);
+    min-width:32px;
+  }
+
+  .checkbox-row{
+    display:flex;
+    gap:22px;
+    justify-content:center;
+    flex-wrap:wrap;
+    margin-top:16px;
+  }
+  .checkbox-item{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    font-weight:700;
+    color:var(--amit-navy);
+    font-size:.95rem;
+    cursor:pointer;
+    background:#fff;
+    border:2px solid var(--amit-navy);
+    border-radius:10px;
+    padding:6px 12px;
+  }
+  .checkbox-item input{
+    width:19px;height:19px;
+    accent-color:var(--amit-lime);
+    cursor:pointer;
+  }
+  .footer-note{
+    text-align:center;
+    font-size:.78rem;
+    color:#888;
+    margin-top:18px;
+    font-weight:600;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="topbar">
+    <div class="logo-wrap">
+      <img id="amitLogo" src="https://drive.google.com/thumbnail?id=19ZhKbYoXfZMBmr-PU4r3sueFPOeTNgD_&sz=w1000" alt="לוגו רשת אמית" onerror="this.style.display='none'">
+      <div class="title-block">
+        <h1>⚛️ בונה האטום התלת-מימדי</h1>
+        <p>מדעים | מבנה האטום — רשת אמית</p>
+      </div>
+    </div>
+    <button class="reset-btn" onclick="resetAtom()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/></svg>
+      התחלה מחדש
+    </button>
+  </div>
+
+  <div class="main-grid">
+
+    <!-- RIGHT: particle counts -->
+    <div>
+      <div class="panel">
+        <div class="panel-header"><span class="minus-icon">−</span> חלקיקים באטום</div>
+        <div class="panel-body">
+          <div class="count-row">
+            <span class="label">פרוטונים:</span>
+            <div class="dots-holder" id="protonDots"></div>
+          </div>
+          <div class="count-row">
+            <span class="label">נייטרונים:</span>
+            <div class="dots-holder" id="neutronDots"></div>
+          </div>
+          <div class="count-row">
+            <span class="label">אלקטרונים:</span>
+            <div class="dots-holder" id="electronDots"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header"><span class="minus-icon">−</span> יציבות הגרעין</div>
+        <div class="panel-body" id="stabilityPanelBody">
+          <div id="stabilityContent" class="no-element">הוסיפו פרוטונים כדי לבדוק יציבות</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CENTER: 3D canvas -->
+    <div>
+      <div class="canvas-panel">
+        <canvas id="atomCanvas"></canvas>
+        <div class="atom-label" id="atomTitleLabel">אטום</div>
+        <div class="ion-float-label" id="ionFloatLabel"></div>
+        <div class="model-toggle">
+          <span style="font-weight:800;">מודל:</span>
+          <label><input type="radio" name="model" value="orbits" checked onchange="setModel('orbits')"> מסלולים</label>
+          <label><input type="radio" name="model" value="cloud" onchange="setModel('cloud')"> ענן אלקטרונים</label>
+        </div>
+      </div>
+
+      <div class="buckets-row">
+        <div class="bucket-card">
+          <div class="bucket-title">פרוטונים</div>
+          <div class="bucket-visual p">
+            <span class="bucket-name">+</span>
+          </div>
+          <div class="bucket-controls">
+            <button class="bucket-btn minus" onclick="changeParticle('protons',-1)">−</button>
+            <span class="bucket-count" id="protonCount">0</span>
+            <button class="bucket-btn plus" onclick="changeParticle('protons',1)">+</button>
+          </div>
+        </div>
+        <div class="bucket-card">
+          <div class="bucket-title">נייטרונים</div>
+          <div class="bucket-visual n">
+            <span class="bucket-name">0</span>
+          </div>
+          <div class="bucket-controls">
+            <button class="bucket-btn minus" onclick="changeParticle('neutrons',-1)">−</button>
+            <span class="bucket-count" id="neutronCount">0</span>
+            <button class="bucket-btn plus" onclick="changeParticle('neutrons',1)">+</button>
+          </div>
+        </div>
+        <div class="bucket-card">
+          <div class="bucket-title">אלקטרונים</div>
+          <div class="bucket-visual e">
+            <span class="bucket-name">−</span>
+          </div>
+          <div class="bucket-controls">
+            <button class="bucket-btn minus" onclick="changeParticle('electrons',-1)">−</button>
+            <span class="bucket-count" id="electronCount">0</span>
+            <button class="bucket-btn plus" onclick="changeParticle('electrons',1)">+</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="checkbox-row">
+        <label class="checkbox-item"><input type="checkbox" id="chkElement" checked onchange="renderAll()"> יסוד</label>
+        <label class="checkbox-item"><input type="checkbox" id="chkIon" checked onchange="renderAll()"> ניטרלי / יון</label>
+        <label class="checkbox-item"><input type="checkbox" id="chkStable" onchange="renderAll()"> יציב / לא יציב</label>
+      </div>
+    </div>
+
+    <!-- LEFT: element info -->
+    <div>
+      <div class="panel">
+        <div class="panel-header"><span class="minus-icon">−</span> מטען כולל</div>
+        <div class="panel-body">
+          <div class="gauge-wrap">
+            <div class="gauge">
+              <div class="gauge-bg"></div>
+              <div class="gauge-needle" id="gaugeNeedle"></div>
+            </div>
+            <div class="charge-value-box" id="chargeValueBox">0</div>
+          </div>
+          <div id="ionBadgeWrap"></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header"><span class="minus-icon">−</span> מספר מסה</div>
+        <div class="panel-body">
+          <div class="scale-wrap">
+            <svg class="scale-svg" viewBox="0 0 150 90" id="scaleSvg">
+              <line x1="75" y1="10" x2="75" y2="55" stroke="#555" stroke-width="4"/>
+              <line id="scaleBeam" x1="15" y1="30" x2="135" y2="30" stroke="#555" stroke-width="4"/>
+              <line id="leftHang1" x1="15" y1="30" x2="15" y2="50" stroke="#555" stroke-width="2"/>
+              <line id="leftHang2" x1="15" y1="30" x2="15" y2="50" stroke="#555" stroke-width="2"/>
+              <path id="leftPan" d="M 0 50 L 30 50 L 25 62 L 5 62 Z" fill="none" stroke="#555" stroke-width="2"/>
+              <line id="rightHang1" x1="135" y1="30" x2="135" y2="50" stroke="#555" stroke-width="2"/>
+              <path id="rightPan" d="M 120 50 L 150 50 L 145 62 L 125 62 Z" fill="none" stroke="#555" stroke-width="2"/>
+              <rect x="55" y="50" width="40" height="26" rx="4" fill="#888" stroke="#555" stroke-width="2"/>
+              <text id="massText" x="75" y="68" text-anchor="middle" font-size="16" font-weight="800" fill="#fff">0</text>
+              <rect x="60" y="82" width="30" height="6" fill="#555"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="panel ptable-panel">
+    <div class="panel-header"><span class="minus-icon">−</span> טבלה מחזורית</div>
+    <div class="panel-body">
+      <div class="ptable-flex">
+        <div class="ptable" id="ptableGrid"></div>
+        <div class="element-display" id="elementDisplay"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer-note">בונה האטום התלת-מימדי — כלי לימודי לרשת אמית | סובבו את האטום עם העכבר / אצבע</div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+/* ======================= נתוני יסודות ======================= */
+const ELEMENT_NAMES = {
+1:"מימן",2:"הליום",3:"ליתיום",4:"בריליום",5:"בורון",6:"פחמן",7:"חנקן",8:"חמצן",9:"פלואור",10:"ניאון",
+11:"נתרן",12:"מגנזיום",13:"אלומיניום",14:"צורן",15:"זרחן",16:"גופרית",17:"כלור",18:"ארגון",19:"אשלגן",20:"סידן",
+21:"סקנדיום",22:"טיטניום",23:"ונדיום",24:"כרום",25:"מנגן",26:"ברזל",27:"קובלט",28:"ניקל",29:"נחושת",30:"אבץ",
+31:"גליום",32:"גרמניום",33:"ארסן",34:"סלניום",35:"ברום",36:"קריפטון",37:"רובידיום",38:"סטרונציום",39:"איטריום",40:"זירקוניום",
+41:"ניוביום",42:"מוליבדן",43:"טכנציום",44:"רותניום",45:"רודיום",46:"פלדיום",47:"כסף",48:"קדמיום",49:"אינדיום",50:"בדיל",
+51:"אנטימון",52:"טלוריום",53:"יוד",54:"קסנון",55:"צזיום",56:"בריום",57:"לנתן",58:"צריום",59:"פרזאודימיום",60:"נאודימיום",
+61:"פרומתיום",62:"סמריום",63:"אירופיום",64:"גדוליניום",65:"טרביום",66:"דיספרוזיום",67:"הולמיום",68:"ארביום",69:"תוליום",70:"איטרביום",
+71:"לוטציום",72:"האפניום",73:"טנטלום",74:"טונגסטן",75:"רניום",76:"אוסמיום",77:"אירידיום",78:"פלטינה",79:"זהב",80:"כספית",
+81:"תליום",82:"עופרת",83:"ביסמוט",84:"פולוניום",85:"אסטטין",86:"רדון",87:"פרנציום",88:"רדיום",89:"אקטיניום",90:"תוריום",
+91:"פרוטקטיניום",92:"אורניום",93:"נפטוניום",94:"פלוטוניום",95:"אמריציום",96:"קוריום",97:"ברקליום",98:"קליפורניום",99:"איינשטיניום",100:"פרמיום",
+101:"מנדלביום",102:"נובליום",103:"לורנציום",104:"רתרפורדיום",105:"דובניום",106:"סיבורגיום",107:"בוהריום",108:"האסיום",109:"מייטנריום",110:"דרמשטטיום",
+111:"רנטגניום",112:"קופרניציום",113:"ניהוניום",114:"פלרוביום",115:"מוסקוביום",116:"ליברמוריום",117:"טנסין",118:"אוגנסון"
+};
+// טבלה מחזורית מצומצמת (18 עמודות, מבנה ויזואלי פשוט תואם לתמונת ההשראה)
+const PTABLE_ROWS = [
+ [{z:1,s:'H',c:1},{z:2,s:'He',c:18}],
+ [{z:3,s:'Li',c:1},{z:4,s:'Be',c:2},{z:5,s:'B',c:13},{z:6,s:'C',c:14},{z:7,s:'N',c:15},{z:8,s:'O',c:16},{z:9,s:'F',c:17},{z:10,s:'Ne',c:18}],
+ [{z:11,s:'Na',c:1},{z:12,s:'Mg',c:2},{z:13,s:'Al',c:13},{z:14,s:'Si',c:14},{z:15,s:'P',c:15},{z:16,s:'S',c:16},{z:17,s:'Cl',c:17},{z:18,s:'Ar',c:18}],
+ [{z:19,s:'K',c:1},{z:20,s:'Ca',c:2},{z:21,s:'Sc',c:3},{z:22,s:'Ti',c:4},{z:23,s:'V',c:5},{z:24,s:'Cr',c:6},{z:25,s:'Mn',c:7},{z:26,s:'Fe',c:8},{z:27,s:'Co',c:9},{z:28,s:'Ni',c:10},{z:29,s:'Cu',c:11},{z:30,s:'Zn',c:12},{z:31,s:'Ga',c:13},{z:32,s:'Ge',c:14},{z:33,s:'As',c:15},{z:34,s:'Se',c:16},{z:35,s:'Br',c:17},{z:36,s:'Kr',c:18}],
+ [{z:37,s:'Rb',c:1},{z:38,s:'Sr',c:2},{z:39,s:'Y',c:3},{z:40,s:'Zr',c:4},{z:41,s:'Nb',c:5},{z:42,s:'Mo',c:6},{z:43,s:'Tc',c:7},{z:44,s:'Ru',c:8},{z:45,s:'Rh',c:9},{z:46,s:'Pd',c:10},{z:47,s:'Ag',c:11},{z:48,s:'Cd',c:12},{z:49,s:'In',c:13},{z:50,s:'Sn',c:14},{z:51,s:'Sb',c:15},{z:52,s:'Te',c:16},{z:53,s:'I',c:17},{z:54,s:'Xe',c:18}],
+ [{z:55,s:'Cs',c:1},{z:56,s:'Ba',c:2},{z:57,s:'La',c:3},{z:72,s:'Hf',c:4},{z:73,s:'Ta',c:5},{z:74,s:'W',c:6},{z:75,s:'Re',c:7},{z:76,s:'Os',c:8},{z:77,s:'Ir',c:9},{z:78,s:'Pt',c:10},{z:79,s:'Au',c:11},{z:80,s:'Hg',c:12},{z:81,s:'Tl',c:13},{z:82,s:'Pb',c:14},{z:83,s:'Bi',c:15},{z:84,s:'Po',c:16},{z:85,s:'At',c:17},{z:86,s:'Rn',c:18}],
+ [{z:87,s:'Fr',c:1},{z:88,s:'Ra',c:2},{z:89,s:'Ac',c:3},{z:104,s:'Rf',c:4},{z:105,s:'Db',c:5},{z:106,s:'Sg',c:6},{z:107,s:'Bh',c:7},{z:108,s:'Hs',c:8},{z:109,s:'Mt',c:9},{z:110,s:'Ds',c:10},{z:111,s:'Rg',c:11},{z:112,s:'Cn',c:12},{z:113,s:'Nh',c:13},{z:114,s:'Fl',c:14},{z:115,s:'Mc',c:15},{z:116,s:'Lv',c:16},{z:117,s:'Ts',c:17},{z:118,s:'Og',c:18}]
+];
+const SHELL_CAPACITIES = [2,8,8,18,18,32,32];
+const MAX_PROTONS = 118, MAX_NEUTRONS = 177, MAX_ELECTRONS = 118;
+
+/* ======================= מצב האטום ======================= */
+let state = { protons:0, neutrons:0, electrons:0, model:'orbits' };
+
+/* ======================= בניית טבלה מחזורית מוצגת ======================= */
+function buildPtableGrid(){
+  const grid = document.getElementById('ptableGrid');
+  grid.innerHTML = '';
+  PTABLE_ROWS.forEach(row=>{
+    let lastCol = 0;
+    row.forEach(item=>{
+      // מילוי תאים ריקים בין עמודות
+      for(let c=lastCol+1; c<item.c; c++){
+        const empty = document.createElement('div');
+        empty.className='cell empty';
+        grid.appendChild(empty);
+      }
+      const cell = document.createElement('div');
+      cell.className='cell';
+      cell.id='cell-z-'+item.z;
+      cell.textContent = item.s;
+      grid.appendChild(cell);
+      lastCol = item.c;
+    });
+    for(let c=lastCol+1; c<=18; c++){
+      const empty = document.createElement('div');
+      empty.className='cell empty';
+      grid.appendChild(empty);
+    }
+  });
+}
+buildPtableGrid();
+
+/* ======================= עדכון פאנלים ======================= */
+function makeDots(container, count, cls, max){
+  container.innerHTML='';
+  const show = Math.min(count, 60);
+  for(let i=0;i<show;i++){
+    const d = document.createElement('span');
+    d.className='dot '+cls;
+    container.appendChild(d);
+  }
+  if(count>60){
+    const more = document.createElement('span');
+    more.style.fontWeight='800';
+    more.style.color='var(--amit-navy)';
+    more.textContent = ' +'+(count-60);
+    container.appendChild(more);
+  }
+}
+
+function idealNeutronRatio(z){
+  const r = 1 + z*0.0065;
+  return Math.min(r, 1.54);
+}
+function computeStability(p,n){
+  if(p===0) return null;
+  if(p===1) return n<=1;
+  if(p>82) return false;
+  const ratio = n/p;
+  const ideal = idealNeutronRatio(p);
+  return Math.abs(ratio-ideal) < 0.16;
+}
+
+function renderAll(){
+  const {protons,neutrons,electrons} = state;
+  document.getElementById('protonCount').textContent = protons;
+  document.getElementById('neutronCount').textContent = neutrons;
+  document.getElementById('electronCount').textContent = electrons;
+  makeDots(document.getElementById('protonDots'), protons, 'p');
+  makeDots(document.getElementById('neutronDots'), neutrons, 'n');
+  makeDots(document.getElementById('electronDots'), electrons, 'e');
+
+  // הפעלה/נטרול כפתורי מינוס
+  document.querySelectorAll('.bucket-card')[0].querySelector('.minus').disabled = protons<=0;
+  document.querySelectorAll('.bucket-card')[1].querySelector('.minus').disabled = neutrons<=0;
+  document.querySelectorAll('.bucket-card')[2].querySelector('.minus').disabled = electrons<=0;
+  document.querySelectorAll('.bucket-card')[0].querySelector('.plus').disabled = protons>=MAX_PROTONS;
+  document.querySelectorAll('.bucket-card')[1].querySelector('.plus').disabled = neutrons>=MAX_NEUTRONS;
+  document.querySelectorAll('.bucket-card')[2].querySelector('.plus').disabled = electrons>=MAX_ELECTRONS;
+
+  const showElement = document.getElementById('chkElement').checked;
+  const showIon = document.getElementById('chkIon').checked;
+  const showStable = document.getElementById('chkStable').checked;
+
+  // טבלה מחזורית - הדגשה
+  document.querySelectorAll('.ptable .cell.active').forEach(c=>c.classList.remove('active'));
+  const elementDisplay = document.getElementById('elementDisplay');
+  const atomTitleLabel = document.getElementById('atomTitleLabel');
+  if(protons>0 && showElement){
+    const cell = document.getElementById('cell-z-'+protons);
+    let symbol = '?';
+    PTABLE_ROWS.forEach(row=>row.forEach(item=>{ if(item.z===protons) symbol=item.s; }));
+    if(cell){ cell.classList.add('active'); }
+    const name = ELEMENT_NAMES[protons] || 'יסוד לא ידוע';
+    elementDisplay.innerHTML = `
+      <div class="element-box">${symbol}</div>
+      <div class="element-info">
+        <div class="name">${name}</div>
+        <div>מספר אטומי: ${protons}</div>
+        ${!cell ? '<div style="font-size:.72rem;color:#999;">(לא מוצג בטבלה המצומצמת)</div>' : ''}
+      </div>`;
+    atomTitleLabel.textContent = name;
+  } else if(protons>0 && !showElement){
+    elementDisplay.innerHTML = `<div class="no-element">סמנו "יסוד" כדי לראות פרטים</div>`;
+    atomTitleLabel.textContent = 'אטום';
+  } else {
+    elementDisplay.innerHTML = `<div class="no-element">אין עדיין פרוטונים — הוסיפו כדי לזהות יסוד</div>`;
+    atomTitleLabel.textContent = 'אטום';
+  }
+
+  // מטען
+  const charge = protons - electrons;
+  document.getElementById('chargeValueBox').textContent = (charge>0?'+':'')+charge;
+  const clamped = Math.max(-4, Math.min(4, charge));
+  const angle = clamped * 20; // -80..80 deg
+  document.getElementById('gaugeNeedle').style.transform = `rotate(${angle}deg)`;
+  const ionBadgeWrap = document.getElementById('ionBadgeWrap');
+  const ionFloatLabel = document.getElementById('ionFloatLabel');
+  if(showIon && protons>0){
+    if(charge===0){
+      ionBadgeWrap.innerHTML = `<span class="ion-badge neutral">אטום ניטרלי</span>`;
+      ionFloatLabel.textContent='';
+    } else if(charge>0){
+      ionBadgeWrap.innerHTML = `<span class="ion-badge pos">יון חיובי (קטיון) +${charge}</span>`;
+      ionFloatLabel.textContent = 'יון +'; ionFloatLabel.className='ion-float-label pos';
+    } else {
+      ionBadgeWrap.innerHTML = `<span class="ion-badge neg">יון שלילי (אניון) ${charge}</span>`;
+      ionFloatLabel.textContent = 'יון −'; ionFloatLabel.className='ion-float-label neg';
+    }
+  } else {
+    ionBadgeWrap.innerHTML='';
+    ionFloatLabel.textContent='';
+  }
+
+  // מספר מסה
+  const mass = protons+neutrons;
+  document.getElementById('massText').textContent = mass;
+  const tilt = Math.max(-12, Math.min(12, (protons-neutrons)*3));
+  const beam = document.getElementById('scaleBeam');
+  beam.setAttribute('transform', `rotate(${tilt} 75 30)`);
+
+  // יציבות
+  const stabilityContent = document.getElementById('stabilityContent');
+  if(protons===0){
+    stabilityContent.innerHTML = `<div class="no-element">הוסיפו פרוטונים כדי לבדוק יציבות</div>`;
+  } else {
+    const stable = computeStability(protons,neutrons);
+    if(showStable){
+      stabilityContent.innerHTML = stable
+        ? `<span class="stability-badge stable">✓ גרעין יציב</span>`
+        : `<span class="stability-badge unstable">⚠ גרעין לא יציב (רדיואקטיבי)</span>`;
+    } else {
+      stabilityContent.innerHTML = `<div class="no-element">סמנו "יציב / לא יציב" כדי לבדוק</div>`;
+    }
+  }
+
+  rebuildNucleus();
+  rebuildElectronShells();
+}
+
+/* ======================= שינוי כמות חלקיקים ======================= */
+function changeParticle(type, delta){
+  const maxes = {protons:MAX_PROTONS, neutrons:MAX_NEUTRONS, electrons:MAX_ELECTRONS};
+  let v = state[type] + delta;
+  v = Math.max(0, Math.min(maxes[type], v));
+  state[type] = v;
+  renderAll();
+}
+function resetAtom(){
+  state = {protons:0, neutrons:0, electrons:0, model:state.model};
+  renderAll();
+}
+function setModel(m){
+  state.model = m;
+  rebuildElectronShells();
+}
+
+/* ======================= Three.js סצנה ======================= */
+const canvas = document.getElementById('atomCanvas');
+const scene = new THREE.Scene();
+let camera, renderer, controls;
+let nucleusGroup = new THREE.Group();
+let electronGroup = new THREE.Group();
+scene.add(nucleusGroup);
+scene.add(electronGroup);
+
+function initScene(){
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  camera = new THREE.PerspectiveCamera(48, w/h, 0.1, 1000);
+  camera.position.set(0, 3.5, 11);
+  renderer = new THREE.WebGLRenderer({canvas:canvas, antialias:true, alpha:true});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+  renderer.setSize(w,h,false);
+
+  controls = new THREE.OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true;
+  controls.dampingFactor = 0.08;
+  controls.minDistance = 3;
+  controls.maxDistance = 30;
+
+  const ambient = new THREE.AmbientLight(0xffffff, 0.65);
+  scene.add(ambient);
+  const dir1 = new THREE.DirectionalLight(0xffffff, 0.9);
+  dir1.position.set(5,8,6);
+  scene.add(dir1);
+  const dir2 = new THREE.DirectionalLight(0xffffff, 0.4);
+  dir2.position.set(-6,-4,-5);
+  scene.add(dir2);
+
+  window.addEventListener('resize', onResize);
+  animate();
+}
+function onResize(){
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  camera.aspect = w/h;
+  camera.updateProjectionMatrix();
+  renderer.setSize(w,h,false);
+}
+
+/* ---- גרעין: פרוטונים + נייטרונים ---- */
+const NUCLEON_RADIUS = 0.34;
+let cachedNucleonPositions = [];
+let cachedNucleonCount = -1;
+
+function computeNucleonPositions(n){
+  if(n===cachedNucleonCount) return cachedNucleonPositions;
+  const positions = [];
+  for(let i=0;i<n;i++){
+    const r = 0.25*Math.cbrt(i+1)+0.1;
+    const theta = Math.random()*Math.PI*2;
+    const phi = Math.acos(2*Math.random()-1);
+    positions.push(new THREE.Vector3(
+      r*Math.sin(phi)*Math.cos(theta),
+      r*Math.sin(phi)*Math.sin(theta),
+      r*Math.cos(phi)
+    ));
+  }
+  const minDist = NUCLEON_RADIUS*1.82;
+  const iterations = n>80 ? 40 : 70;
+  for(let it=0; it<iterations; it++){
+    for(let i=0;i<n;i++){
+      for(let j=i+1;j<n;j++){
+        const d = positions[i].distanceTo(positions[j]);
+        if(d < minDist && d>0.0001){
+          const push = positions[i].clone().sub(positions[j]).normalize().multiplyScalar((minDist-d)/2);
+          positions[i].add(push);
+          positions[j].sub(push);
+        }
+      }
+    }
+    for(let i=0;i<n;i++) positions[i].multiplyScalar(0.985);
+  }
+  cachedNucleonPositions = positions;
+  cachedNucleonCount = n;
+  return positions;
+}
+
+const protonMat = new THREE.MeshPhongMaterial({color:0xe2763a, shininess:80, specular:0xffcc99});
+const neutronMat = new THREE.MeshPhongMaterial({color:0x4a4a4a, shininess:60, specular:0x999999});
+const sphereGeo = new THREE.SphereGeometry(NUCLEON_RADIUS, 16, 12);
+
+function rebuildNucleus(){
+  while(nucleusGroup.children.length) nucleusGroup.remove(nucleusGroup.children[0]);
+  const total = state.protons + state.neutrons;
+  if(total===0) return;
+  const positions = computeNucleonPositions(total);
+  // ערבוב סדר כדי שהפרוטונים/נייטרונים יתערבבו חזותית כמו בתמונה
+  const order = [];
+  for(let i=0;i<state.protons;i++) order.push('p');
+  for(let i=0;i<state.neutrons;i++) order.push('n');
+  for(let i=order.length-1;i>0;i--){
+    const rnd = Math.floor(pseudoRandom(i)*(i+1));
+    [order[i],order[rnd]] = [order[rnd],order[i]];
+  }
+  order.forEach((type, idx)=>{
+    const mesh = new THREE.Mesh(sphereGeo, type==='p'?protonMat:neutronMat);
+    mesh.position.copy(positions[idx]);
+    nucleusGroup.add(mesh);
+  });
+}
+// pseudo-random יציב (לא ישתנה בכל רינדור מחדש) לפי seed קבוע
+function pseudoRandom(seed){
+  const x = Math.sin(seed*99991+12.9898)*43758.5453;
+  return x - Math.floor(x);
+}
+
+/* ---- מעטפת אלקטרונים ---- */
+const ELECTRON_RADIUS = 0.22;
+const electronMat = new THREE.MeshPhongMaterial({color:0x2badde, shininess:100, specular:0xffffff, emissive:0x0a3a4a, emissiveIntensity:0.3});
+const electronGeo = new THREE.SphereGeometry(ELECTRON_RADIUS, 14, 10);
+
+function nucleusOuterRadius(){
+  const total = state.protons + state.neutrons;
+  return Math.max(0.6, 0.34*Math.cbrt(total+1)+0.5);
+}
+
+function shellRadius(i){
+  return nucleusOuterRadius() + 1.7 + i*1.25;
+}
+function shellEuler(i){
+  return new THREE.Euler(THREE.MathUtils.degToRad(i*33+15), 0, THREE.MathUtils.degToRad(i*51+10));
+}
+
+let electronMeshes = []; // {mesh, shellIndex, angle, speed}
+let orbitLines = [];
+let cloudPoints = null;
+
+function assignShells(electrons){
+  const shells = [];
+  let remaining = electrons;
+  for(let i=0;i<SHELL_CAPACITIES.length && remaining>0;i++){
+    const inShell = Math.min(SHELL_CAPACITIES[i], remaining);
+    shells.push(inShell);
+    remaining -= inShell;
+  }
+  return shells;
+}
+
+function rebuildElectronShells(){
+  while(electronGroup.children.length) electronGroup.remove(electronGroup.children[0]);
+  electronMeshes = [];
+  orbitLines = [];
+  cloudPoints = null;
+
+  const shells = assignShells(state.electrons);
+  if(shells.length===0) return;
+
+  if(state.model==='orbits'){
+    shells.forEach((count, i)=>{
+      const R = shellRadius(i);
+      const euler = shellEuler(i);
+      // טבעת מסלול מקווקוות
+      const points = [];
+      const segments=96;
+      for(let s=0;s<=segments;s++){
+        const th = (s/segments)*Math.PI*2;
+        const p = new THREE.Vector3(R*Math.cos(th),0,R*Math.sin(th));
+        p.applyEuler(euler);
+        points.push(p);
+      }
+      const geo = new THREE.BufferGeometry().setFromPoints(points);
+      const mat = new THREE.LineDashedMaterial({color:0x2badde, dashSize:0.18, gapSize:0.12, transparent:true, opacity:0.7});
+      const line = new THREE.Line(geo, mat);
+      line.computeLineDistances();
+      electronGroup.add(line);
+      orbitLines.push(line);
+
+      for(let e=0;e<count;e++){
+        const mesh = new THREE.Mesh(electronGeo, electronMat);
+        const angle0 = (e/count)*Math.PI*2;
+        mesh.userData = {shellIndex:i, radius:R, euler:euler, angle:angle0, speed:0.35/(i+1)+0.08};
+        electronGroup.add(mesh);
+        electronMeshes.push(mesh);
+      }
+    });
+  } else {
+    // מודל ענן אלקטרונים
+    const group = new THREE.Group();
+    shells.forEach((count,i)=>{
+      if(count<=0) return;
+      const R = shellRadius(i);
+      const density = Math.max(30, Math.round(count*35));
+      const positions = new Float32Array(density*3);
+      for(let p=0;p<density;p++){
+        const theta = Math.random()*Math.PI*2;
+        const phi = Math.acos(2*Math.random()-1);
+        const jitter = R + (Math.random()-0.5)*0.7;
+        positions[p*3] = jitter*Math.sin(phi)*Math.cos(theta);
+        positions[p*3+1] = jitter*Math.sin(phi)*Math.sin(theta);
+        positions[p*3+2] = jitter*Math.cos(phi);
+      }
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.BufferAttribute(positions,3));
+      const mat = new THREE.PointsMaterial({color:0x2badde, size:0.09, transparent:true, opacity:0.55, blending:THREE.AdditiveBlending, depthWrite:false});
+      const pts = new THREE.Points(geo, mat);
+      group.add(pts);
+    });
+    electronGroup.add(group);
+    cloudPoints = group;
+  }
+}
+
+function animate(){
+  requestAnimationFrame(animate);
+  if(state.model==='orbits'){
+    electronMeshes.forEach(mesh=>{
+      mesh.userData.angle += mesh.userData.speed*0.02;
+      const R = mesh.userData.radius;
+      const p = new THREE.Vector3(R*Math.cos(mesh.userData.angle),0,R*Math.sin(mesh.userData.angle));
+      p.applyEuler(mesh.userData.euler);
+      mesh.position.copy(p);
+    });
+  } else if(cloudPoints){
+    cloudPoints.rotation.y += 0.0015;
+    cloudPoints.rotation.x += 0.0007;
+  }
+  if(controls) controls.update();
+  if(renderer) renderer.render(scene, camera);
+}
+
+initScene();
+renderAll();
+</script>
+</body>
+</html>
