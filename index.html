@@ -248,32 +248,60 @@
   /* periodic table - פאנל רוחב מלא, בגודל כפול לפחות */
   .ptable-panel{
     margin-top:14px;
+    grid-column:1 / -1;
+    width:100%;
   }
   .ptable-flex{
     display:flex;
-    gap:24px;
+    gap:18px;
     align-items:center;
-    flex-wrap:wrap;
+    flex-wrap:nowrap;
   }
   .ptable{
     display:grid;
-    grid-template-columns:repeat(18, minmax(38px,1fr));
-    gap:4px;
-    flex:1 1 640px;
+    grid-template-columns:repeat(18, minmax(48px,1fr));
+    gap:5px;
+    flex:1 1 auto;
     min-width:0;
   }
   .ptable .cell{
+    min-height:58px;
     aspect-ratio:1/1;
     background:#fff;
     border:1.5px solid #999;
     border-radius:5px;
-    font-size:1.15rem;
     display:flex;
+    flex-direction:column;
     align-items:center;
     justify-content:center;
+    gap:1px;
     color:#444;
     font-weight:700;
     transition:transform .15s;
+    padding:2px;
+    line-height:1.05;
+    overflow:hidden;
+  }
+  .ptable .cell .atomic-number{
+    font-size:.72rem;
+    font-weight:800;
+    color:#666;
+  }
+  .ptable .cell .symbol{
+    font-size:1.08rem;
+    font-weight:800;
+    color:var(--amit-navy);
+  }
+  .ptable .cell .hebrew-name{
+    font-size:.66rem;
+    font-weight:800;
+    color:#555;
+    max-width:100%;
+    white-space:normal;
+    overflow:visible;
+    text-overflow:clip;
+    text-align:center;
+    line-height:.95;
   }
   .ptable .cell.empty{background:transparent;border:none;}
   .ptable .cell.active{
@@ -284,6 +312,11 @@
     transform:scale(1.18);
     z-index:2;
     position:relative;
+  }
+  .ptable .cell.active .atomic-number,
+  .ptable .cell.active .symbol,
+  .ptable .cell.active .hebrew-name{
+    color:#fff;
   }
   .element-display{
     display:flex;
@@ -607,6 +640,15 @@
     margin-top:18px;
     font-weight:600;
   }
+
+  @media (max-width:900px){
+    .ptable-flex{flex-wrap:wrap;}
+    .ptable{grid-template-columns:repeat(18, minmax(38px,1fr)); gap:3px; overflow-x:auto;}
+    .ptable .cell{min-height:50px;}
+    .ptable .cell .atomic-number{font-size:.58rem;}
+    .ptable .cell .symbol{font-size:.92rem;}
+    .ptable .cell .hebrew-name{font-size:.52rem;}
+  }
 </style>
 </head>
 <body>
@@ -623,7 +665,7 @@
       <li><b>מסובבים את התלת-מימד:</b> גוררים עם העכבר (או עם האצבע במסך מגע) על אזור האטום כדי להסתכל עליו מכל זווית.</li>
       <li><b>בוחרים מודל תצוגה:</b> מתחת לאטום אפשר לבחור בין תצוגת "מסלולים" (האלקטרונים נעים במסלולים) לבין "ענן אלקטרונים".</li>
       <li><b>בודקים את היסוד:</b> בפאנל "טבלה מחזורית" יופיע היסוד שבניתם, לפי מספר הפרוטונים.</li>
-      <li><b>בודקים מטען, מסה ויציבות:</b> בצד שמאל אפשר לראות את המטען הכולל של האטום, את מספר המסה שלו, ואם הגרעין יציב או לא יציב.</li>
+      <li><b>בודקים מטען, מסה ויציבות:</b> בצד שמאל אפשר לראות את המטען הכולל של האטום, את המסה שלו, ואם הגרעין יציב או לא יציב.</li>
       <li><b>תיבות הסימון</b> (יסוד / ניטרלי-יון / יציב-לא יציב) קובעות אילו פרטים מוצגים על המסך.</li>
       <li>בכל שלב אפשר ללחוץ על כפתור <b>"התחלה מחדש"</b> כדי לאפס את האטום, ועל סימן השאלה <b>?</b> כדי לראות שוב את ההוראות האלו.</li>
     </ul>
@@ -717,18 +759,9 @@
         <label class="checkbox-item"><input type="checkbox" id="chkStable" onchange="renderAll()"> יציב / לא יציב</label>
       </div>
 
-      <div class="panel ptable-panel">
-        <div class="panel-header"><span class="minus-icon">−</span> טבלה מחזורית</div>
-        <div class="panel-body">
-          <div class="ptable-flex">
-            <div class="ptable" id="ptableGrid"></div>
-            <div class="element-display" id="elementDisplay"></div>
-          </div>
-        </div>
-      </div>
     </div>
 
-    <!-- LEFT: element info (בסדר: חלקיקים באטום, מטען כולל, מספר מסה, יציבות הגרעין) -->
+    <!-- LEFT: element info (בסדר: חלקיקים באטום, מטען כולל, מסה, יציבות הגרעין) -->
     <div>
       <div class="panel">
         <div class="panel-header"><span class="minus-icon">−</span> חלקיקים באטום</div>
@@ -763,7 +796,7 @@
       </div>
 
       <div class="panel">
-        <div class="panel-header"><span class="minus-icon">−</span> מספר מסה</div>
+        <div class="panel-header"><span class="minus-icon">−</span> מסה</div>
         <div class="panel-body">
           <div class="scale-wrap">
             <svg class="scale-svg" viewBox="0 0 150 90" id="scaleSvg">
@@ -786,6 +819,16 @@
         <div class="panel-header"><span class="minus-icon">−</span> יציבות הגרעין</div>
         <div class="panel-body" id="stabilityPanelBody">
           <div id="stabilityContent" class="no-element">הוסיפו פרוטונים כדי לבדוק יציבות</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel ptable-panel">
+      <div class="panel-header"><span class="minus-icon">−</span> טבלה מחזורית</div>
+      <div class="panel-body">
+        <div class="ptable-flex">
+          <div class="ptable" id="ptableGrid"></div>
+          <div class="element-display" id="elementDisplay"></div>
         </div>
       </div>
     </div>
@@ -845,7 +888,16 @@ function buildPtableGrid(){
       const cell = document.createElement('div');
       cell.className='cell';
       cell.id='cell-z-'+item.z;
-      cell.textContent = item.s;
+      const numberLine = document.createElement('div');
+      numberLine.className = 'atomic-number';
+      numberLine.textContent = item.z;
+      const symbolLine = document.createElement('div');
+      symbolLine.className = 'symbol';
+      symbolLine.textContent = item.s;
+      const nameLine = document.createElement('div');
+      nameLine.className = 'hebrew-name';
+      nameLine.textContent = ELEMENT_NAMES[item.z] || '';
+      cell.append(numberLine, symbolLine, nameLine);
       grid.appendChild(cell);
       lastCol = item.c;
     });
@@ -970,7 +1022,7 @@ function renderAll(){
     ionFloatLabel.textContent='';
   }
 
-  // מספר מסה
+  // מסה
   const mass = protons+neutrons;
   document.getElementById('massText').textContent = mass;
   const tilt = Math.max(-12, Math.min(12, (protons-neutrons)*3));
@@ -1198,26 +1250,40 @@ function rebuildElectronShells(){
       }
     });
   } else {
-    // מודל ענן אלקטרונים
+    // מודל ענן אלקטרונים — ענן ברור יותר עם כדורים כהים
     const group = new THREE.Group();
+    const cloudSphereGeo = new THREE.SphereGeometry(0.11, 10, 10);
     shells.forEach((count,i)=>{
       if(count<=0) return;
       const R = shellRadius(i);
-      const density = Math.max(30, Math.round(count*35));
-      const positions = new Float32Array(density*3);
+      const density = Math.max(28, Math.round(count*14));
+      const mat = new THREE.MeshPhongMaterial({
+        color:0x1382ad,
+        emissive:0x0a445e,
+        emissiveIntensity:0.28,
+        shininess:85,
+        transparent:true,
+        opacity:0.82,
+        depthWrite:false
+      });
+      const cloudShell = new THREE.InstancedMesh(cloudSphereGeo, mat, density);
+      const dummy = new THREE.Object3D();
       for(let p=0;p<density;p++){
         const theta = Math.random()*Math.PI*2;
         const phi = Math.acos(2*Math.random()-1);
-        const jitter = R + (Math.random()-0.5)*0.7;
-        positions[p*3] = jitter*Math.sin(phi)*Math.cos(theta);
-        positions[p*3+1] = jitter*Math.sin(phi)*Math.sin(theta);
-        positions[p*3+2] = jitter*Math.cos(phi);
+        const jitter = R + (Math.random()-0.5)*0.85;
+        dummy.position.set(
+          jitter*Math.sin(phi)*Math.cos(theta),
+          jitter*Math.sin(phi)*Math.sin(theta),
+          jitter*Math.cos(phi)
+        );
+        const scale = 0.75 + Math.random()*0.9;
+        dummy.scale.setScalar(scale);
+        dummy.updateMatrix();
+        cloudShell.setMatrixAt(p, dummy.matrix);
       }
-      const geo = new THREE.BufferGeometry();
-      geo.setAttribute('position', new THREE.BufferAttribute(positions,3));
-      const mat = new THREE.PointsMaterial({color:0x2badde, size:0.09, transparent:true, opacity:0.55, blending:THREE.AdditiveBlending, depthWrite:false});
-      const pts = new THREE.Points(geo, mat);
-      group.add(pts);
+      cloudShell.instanceMatrix.needsUpdate = true;
+      group.add(cloudShell);
     });
     electronGroup.add(group);
     cloudPoints = group;
